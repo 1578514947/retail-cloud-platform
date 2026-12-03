@@ -1,0 +1,22 @@
+# Data files
+data/
+
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Credentials
+.env
+profiles.yml
+*.pem
+*.p8
+*.key
+
+# dbt generated files
+target/
+logs/
+dbt_packages/
+
+# macOS
+.DS_Store

@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_countries
+    columns:
+      - name: country_id
+        data_tests: [unique, not_null]
+
+  - name: stg_cities
+    columns:
+      - name: city_id
+        data_tests: [unique, not_null]
+
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: stg_employees
+    columns:
+      - name: employee_id
+        data_tests: [unique, not_null]
+
+  - name: stg_categories
+    columns:
+      - name: category_id
+        data_tests: [unique, not_null]
+
+  - name: stg_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: stg_sales
+    columns:
+      - name: sales_id
+        data_tests: [unique, not_null]
+
+      - name: sales_date
+        description: "Nullable due to missing source timestamps."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+
+      - name: sales_person_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_employees')
+                field: employee_id
+
+            

@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: retail_raw
+    database: RETAIL_DW
+    schema: RAW
+
+    tables:
+      - name: countries
+      - name: cities
+      - name: customers
+      - name: employees
+      - name: categories
+      - name: products
+      - name: sales

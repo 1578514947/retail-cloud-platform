@@ -10,3 +10,7 @@ models:
   retail_analytics:
     staging:
       +materialized: view
+
+    marts:
+      +schema: MARTS
+      +materialized: table

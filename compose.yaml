@@ -1,0 +1,30 @@
+services:
+  airflow:
+    build: ./airflow
+
+    user: "${AIRFLOW_UID:-50000}:0"
+
+    command: standalone
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      HOME: /home/airflow
+      AIRFLOW_HOME: /opt/airflow/state
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/retail/airflow/dags
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
+      DBT_ENV_SECRET_KEY_PASSPHRASE: ${DBT_ENV_SECRET_KEY_PASSPHRASE}
+
+    volumes:
+      - airflow_state:/opt/airflow/state
+      - ./airflow/dags:/opt/retail/airflow/dags:ro
+      - ./ingestion:/opt/retail/ingestion:ro
+      - ./dbt:/opt/retail/dbt
+      - ${HOME}/.dbt/profiles.yml:/home/airflow/.dbt/profiles.yml:ro
+      - ${HOME}/.dbt/retail_dbt.p8:/home/airflow/.dbt/retail_dbt.p8:ro
+
+volumes:
+  airflow_state:

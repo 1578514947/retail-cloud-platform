@@ -1,0 +1,13 @@
+retail:
+  target: ci
+  outputs:
+    ci:
+      type: snowflake
+      account: ci-placeholder
+      user: ci-placeholder
+      password: ci-placeholder
+      role: RETAIL_DBT_ROLE
+      database: RETAIL_DW
+      warehouse: RETAIL_WH
+      schema: CI
+      threads: 4

@@ -1,0 +1,58 @@
+name: Retail Pipeline CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install dbt-core==1.13.0b1 dbt-snowflake==1.12.6
+          pip check
+
+      - name: Validate Python
+        run: python -m compileall ingestion airflow/dags
+
+      - name: Validate dbt project
+        run: |
+          mkdir -p /tmp/dbt-ci
+          cp .github/ci_profiles.yml /tmp/dbt-ci/profiles.yml
+          dbt parse --project-dir dbt --profiles-dir /tmp/dbt-ci --target ci
+
+  publish:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and publish Docker image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" ./airflow
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"

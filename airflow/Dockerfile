@@ -1,5 +1,5 @@
 FROM apache/airflow:3.1.8-python3.11
-
+LABEL org.opencontainers.image.source="https://github.com/1578514947/retail-cloud-platform"
 RUN umask 0002 && \
     python -m venv /opt/airflow/dbt-venv && \
     /opt/airflow/dbt-venv/bin/pip install --no-cache-dir \
